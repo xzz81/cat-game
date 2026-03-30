@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐱 喵星人养成记</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --pink:#ff6b9d;--lpink:#ffd4e5;--yellow:#ffd93d;--blue:#6bcbff;
+  --green:#6bff9d;--purple:#c06bff;--orange:#ffaa6b;--bg:#fff5f9;
+  --card:#fff;--text:#4a3548;
+}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--text);overflow:hidden;height:100vh;display:flex;flex-direction:column;user-select:none;}
+
+/* ===== HEADER ===== */
+.header{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;padding:10px 24px;display:flex;justify-content:space-between;align-items:center;z-index:100;flex-shrink:0;}
+.header h1{font-size:1.3em;font-weight:900;}
+.hdr-right{display:flex;gap:16px;align-items:center;}
+.coin-box{background:rgba(255,255,255,.2);padding:6px 16px;border-radius:20px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.coin-icon{width:22px;height:22px;background:var(--yellow);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;}
+
+/* ===== MAIN LAYOUT ===== */
+.main{flex:1;display:flex;overflow:hidden;}
+
+/* ===== LEFT: STATS ===== */
+.sidebar-left{width:220px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;flex-shrink:0;background:#fff;border-right:2px solid var(--lpink);}
+.cat-info{text-align:center;padding:8px 0;}
+.cat-nm{font-size:1.2em;font-weight:900;color:var(--pink);cursor:pointer;}
+.cat-age{font-size:.75em;color:#aaa;margin-top:2px;}
+.cat-stg{display:inline-block;background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;padding:2px 10px;border-radius:12px;font-size:.7em;font-weight:700;margin-top:4px;}
+.sbar{margin-bottom:8px;}
+.sbar-lbl{display:flex;justify-content:space-between;font-size:.78em;font-weight:700;margin-bottom:3px;}
+.sbar-track{height:12px;background:#f0e6ed;border-radius:8px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:8px;transition:width .4s;}
+.sbar-fill.hunger{background:linear-gradient(90deg,var(--orange),var(--yellow));}
+.sbar-fill.thirst{background:linear-gradient(90deg,#4fc3f7,var(--blue));}
+.sbar-fill.happy{background:linear-gradient(90deg,var(--pink),#ff9dbf);}
+.sbar-fill.energy{background:linear-gradient(90deg,var(--green),#b8ffcf);}
+.sbar-fill.growth{background:linear-gradient(90deg,var(--purple),#d89bff);}
+.sbar-fill.clean{background:linear-gradient(90deg,#80deea,#b2ebf2);}
+
+.act-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.act-btn{border:none;padding:10px 4px;border-radius:12px;cursor:pointer;font-weight:700;font-size:.75em;font-family:inherit;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+.act-btn:hover{transform:translateY(-2px);filter:brightness(1.1);}
+.act-btn:active{transform:translateY(0);}
+.act-btn .ico{font-size:1.4em;}
+.act-btn.c1{background:linear-gradient(135deg,#ffa726,var(--orange));}
+.act-btn.c2{background:linear-gradient(135deg,#4fc3f7,var(--blue));}
+.act-btn.c3{background:linear-gradient(135deg,var(--pink),#ff8fb8);}
+.act-btn.c4{background:linear-gradient(135deg,#66bb6a,var(--green));}
+.act-btn.c5{background:linear-gradient(135deg,#ab47bc,var(--purple));}
+.act-btn.c6{background:linear-gradient(135deg,#fdd835,var(--yellow));color:var(--text);}
+
+.section-title{font-weight:900;font-size:.9em;color:var(--pink);margin:8px 0 6px;display:flex;align-items:center;gap:5px;}
+
+/* ===== CENTER: ROOM ===== */
+.room-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;position:relative;}
+.room{position:relative;width:700px;height:520px;border-radius:12px;overflow:hidden;border:3px solid #e0c9b5;box-shadow:0 6px 30px rgba(0,0,0,.15);image-rendering:pixelated;}
+
+/* Room layers */
+.room-floor{position:absolute;inset:0;background:#f5deb3;background-image:
+  repeating-linear-gradient(0deg,transparent,transparent 39px,#edd6a6 39px,#edd6a6 40px),
+  repeating-linear-gradient(90deg,transparent,transparent 39px,#edd6a6 39px,#edd6a6 40px);
+}
+.room-wall-top{position:absolute;top:0;left:0;right:0;height:80px;background:linear-gradient(180deg,#ffe8f0,#ffd4e0);border-bottom:4px solid #e8b8c8;}
+.room-wall-left{position:absolute;top:0;left:0;bottom:0;width:12px;background:#ffd4e0;border-right:3px solid #e8b8c8;}
+.room-wall-right{position:absolute;top:0;right:0;bottom:0;width:12px;background:#ffd4e0;border-left:3px solid #e8b8c8;}
+.room-wall-bottom{position:absolute;bottom:0;left:0;right:0;height:12px;background:#e8b8c8;}
+
+/* Wall decorations */
+.wall-window{position:absolute;top:10px;left:60px;width:100px;height:60px;background:linear-gradient(180deg,#87ceeb,#b8e6ff);border:4px solid #c9a86c;border-radius:4px;}
+.wall-window::before{content:'';position:absolute;top:0;left:50%;width:3px;height:100%;background:#c9a86c;transform:translateX(-50%);}
+.wall-window::after{content:'';position:absolute;top:50%;left:0;width:100%;height:3px;background:#c9a86c;}
+.wall-window2{position:absolute;top:10px;right:60px;width:100px;height:60px;background:linear-gradient(180deg,#87ceeb,#b8e6ff);border:4px solid #c9a86c;border-radius:4px;}
+.wall-window2::before{content:'';position:absolute;top:0;left:50%;width:3px;height:100%;background:#c9a86c;transform:translateX(-50%);}
+.wall-window2::after{content:'';position:absolute;top:50%;left:0;width:100%;height:3px;background:#c9a86c;}
+.wall-clock{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:45px;height:45px;background:#fff;border-radius:50%;border:3px solid #c9a86c;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+.wall-pic{position:absolute;top:12px;left:200px;width:50px;height:40px;background:linear-gradient(135deg,#ffe4ec,#e8d4ff);border:3px solid #c9a86c;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.wall-pic2{position:absolute;top:15px;right:200px;width:40px;height:35px;background:linear-gradient(135deg,#d4f4dd,#e8f4ff);border:3px solid #c9a86c;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+
+/* Room objects layer */
+.room-objects{position:absolute;inset:0;z-index:2;}
+
+/* Placed furniture */
+.placed-furn{position:absolute;cursor:pointer;transition:filter .15s;z-index:3;display:flex;align-items:center;justify-content:center;}
+.placed-furn:hover{filter:brightness(1.15) drop-shadow(0 0 6px rgba(255,107,157,.5));}
+.placed-furn.selected{filter:drop-shadow(0 0 8px rgba(192,107,255,.8));}
+
+/* ===== CAT ===== */
+.cat-entity{position:absolute;z-index:10;transition:none;pointer-events:none;}
+.cat-sprite{position:relative;width:64px;height:64px;}
+.cat-shadow{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:48px;height:10px;background:rgba(0,0,0,.12);border-radius:50%;}
+
+.cat-img{width:64px;height:64px;image-rendering:pixelated;transition:transform .1s;}
+
+/* Directions: default faces right */
+.cat-entity.dir-left .cat-img{transform:scaleX(-1);}
+.cat-entity.dir-up .cat-img{transform:scaleX(-1);}
+.cat-entity.dir-right .cat-img, .cat-entity.dir-down .cat-img{transform:scaleX(1);}
+
+/* Walk bounce */
+.cat-entity.walking .cat-img{animation:catWalk .35s ease-in-out infinite alternate;}
+@keyframes catWalk{0%{transform:translateY(0);}100%{transform:translateY(-4px);}}
+.cat-entity.walking.dir-left .cat-img{animation:catWalkL .35s ease-in-out infinite alternate;}
+@keyframes catWalkL{0%{transform:scaleX(-1) translateY(0);}100%{transform:scaleX(-1) translateY(-4px);}}
+.cat-entity.walking.dir-up .cat-img{animation:catWalkL .35s ease-in-out infinite alternate;}
+
+/* Idle breathing */
+.cat-entity:not(.walking):not(.sleeping) .cat-img{animation:catIdle 2s ease-in-out infinite;}
+@keyframes catIdle{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-2px) scale(1.02);}}
+.cat-entity.dir-left:not(.walking):not(.sleeping) .cat-img{animation:catIdleL 2s ease-in-out infinite;}
+@keyframes catIdleL{0%,100%{transform:scaleX(-1) translateY(0) scale(1);}50%{transform:scaleX(-1) translateY(-2px) scale(1.02);}}
+.cat-entity.dir-up:not(.walking):not(.sleeping) .cat-img{animation:catIdleL 2s ease-in-out infinite;}
+
+/* Sleep */
+.cat-entity.sleeping .cat-img{filter:brightness(.92);animation:catSleep 2.5s ease-in-out infinite;}
+@keyframes catSleep{0%,100%{transform:scale(1);}50%{transform:scale(1.03) translateY(1px);}}
+.zzz{position:absolute;top:-10px;right:-10px;font-size:14px;font-weight:900;color:var(--blue);animation:zFloat 2s ease-in-out infinite;z-index:20;}
+@keyframes zFloat{0%,100%{transform:translateY(0) scale(.8);opacity:.5;}50%{transform:translateY(-10px) scale(1.1);opacity:1;}}
+
+/* Growth sizes */
+.cat-entity.stage-0 .cat-img{width:52px;height:52px;}
+.cat-entity.stage-0 .cat-sprite{width:52px;height:52px;}
+.cat-entity.stage-0 .cat-shadow{width:38px;}
+.cat-entity.stage-1 .cat-img{width:64px;height:64px;}
+.cat-entity.stage-1 .cat-sprite{width:64px;height:64px;}
+.cat-entity.stage-2 .cat-img{width:80px;height:80px;}
+.cat-entity.stage-2 .cat-sprite{width:80px;height:80px;}
+.cat-entity.stage-2 .cat-shadow{width:60px;height:12px;}
+
+/* Emotion bubble */
+.emote{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:18px;animation:emotePop 1.2s ease forwards;pointer-events:none;z-index:30;}
+@keyframes emotePop{0%{opacity:0;transform:translateX(-50%) translateY(0) scale(0);}20%{opacity:1;transform:translateX(-50%) translateY(-6px) scale(1.2);}70%{opacity:1;}100%{opacity:0;transform:translateX(-50%) translateY(-25px) scale(.6);}}
+
+/* Click effect */
+.click-fx{position:absolute;pointer-events:none;font-size:18px;animation:clickRise .8s ease forwards;z-index:30;}
+@keyframes clickRise{0%{opacity:1;transform:translate(-50%,0) scale(0);}30%{transform:translate(-50%,-10px) scale(1.1);}100%{opacity:0;transform:translate(-50%,-35px) scale(.5);}}
+
+/* ===== RIGHT: SHOP ===== */
+.sidebar-right{width:280px;display:flex;flex-direction:column;flex-shrink:0;background:#fff;border-left:2px solid var(--lpink);overflow:hidden;}
+
+.shop-tabs{display:flex;border-bottom:2px solid var(--lpink);flex-shrink:0;}
+.shop-tab{flex:1;padding:10px 4px;border:none;background:#fff;cursor:pointer;font-weight:700;font-size:.8em;font-family:inherit;color:#aaa;transition:all .2s;border-bottom:3px solid transparent;}
+.shop-tab.active{color:var(--pink);border-bottom-color:var(--pink);background:#fff5f9;}
+.shop-tab:hover{background:#fff0f5;}
+
+.shop-body{flex:1;overflow-y:auto;padding:10px;}
+
+.shop-cat{margin-bottom:10px;}
+.shop-cat-title{font-weight:900;font-size:.8em;color:var(--purple);margin-bottom:6px;padding-left:4px;}
+
+.shop-item{display:flex;align-items:center;gap:8px;padding:8px;background:#fef5f8;border-radius:10px;border:2px solid transparent;cursor:pointer;transition:all .2s;margin-bottom:6px;}
+.shop-item:hover{border-color:var(--pink);transform:translateX(2px);}
+.shop-item .si-icon{font-size:1.6em;width:36px;text-align:center;flex-shrink:0;}
+.shop-item .si-info{flex:1;min-width:0;}
+.shop-item .si-name{font-weight:700;font-size:.82em;}
+.shop-item .si-desc{font-size:.68em;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.shop-item .si-price{background:var(--yellow);color:var(--text);padding:3px 8px;border-radius:10px;font-weight:700;font-size:.72em;white-space:nowrap;flex-shrink:0;}
+
+/* Inventory panel */
+.inv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.inv-slot{background:#fef5f8;border-radius:10px;padding:6px;text-align:center;cursor:pointer;border:2px solid transparent;transition:all .2s;position:relative;aspect-ratio:1;}
+.inv-slot:hover{border-color:var(--pink);transform:scale(1.05);}
+.inv-slot.selected{border-color:var(--purple);background:#f3e5f5;box-shadow:0 0 10px rgba(192,107,255,.3);}
+.inv-slot .is-icon{font-size:1.4em;}
+.inv-slot .is-count{position:absolute;top:1px;right:3px;font-size:.6em;font-weight:700;background:var(--pink);color:#fff;border-radius:6px;padding:0 4px;min-width:14px;}
+.inv-slot .is-name{font-size:.55em;font-weight:700;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+.empty-msg{text-align:center;color:#ccc;font-size:.82em;padding:30px 10px;}
+
+/* Decor mode bar */
+.decor-bar{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);backdrop-filter:blur(10px);padding:8px 16px;border-radius:15px;box-shadow:0 4px 20px rgba(0,0,0,.15);z-index:50;display:none;align-items:center;gap:10px;font-size:.85em;font-weight:700;}
+.decor-bar.show{display:flex;}
+.decor-bar button{background:var(--pink);color:#fff;border:none;padding:6px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85em;}
+.decor-bar button.cancel{background:#ccc;color:#666;}
+.decor-bar button:hover{filter:brightness(1.1);}
+
+/* Message toast */
+.msg-area{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;}
+.msg-toast{background:rgba(255,255,255,.95);backdrop-filter:blur(8px);padding:6px 16px;border-radius:12px;font-size:.8em;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.1);border-left:3px solid var(--pink);animation:msgIn .3s ease;white-space:nowrap;}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* Achievement */
+.achieve{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--yellow),var(--orange));color:var(--text);padding:12px 24px;border-radius:14px;font-weight:700;z-index:200;box-shadow:0 4px 25px rgba(255,217,61,.5);animation:achPop 3s ease forwards;white-space:nowrap;}
+@keyframes achPop{0%{opacity:0;transform:translateX(-50%) translateY(-15px) scale(.8);}15%{opacity:1;transform:translateX(-50%) scale(1.05);}25%{transform:translateX(-50%) scale(1);}80%{opacity:1;}100%{opacity:0;}}
+
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:300;align-items:center;justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{background:#fff;border-radius:20px;padding:28px;max-width:360px;width:90%;text-align:center;box-shadow:0 15px 50px rgba(0,0,0,.2);animation:mdlPop .25s ease;}
+@keyframes mdlPop{from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal h2{color:var(--pink);margin-bottom:12px;font-size:1.2em;}
+.modal input{width:100%;padding:10px;border:2px solid var(--lpink);border-radius:10px;font-size:1em;text-align:center;outline:none;font-family:inherit;margin-bottom:12px;}
+.modal input:focus{border-color:var(--pink);}
+.modal-btn{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border:none;padding:10px 28px;border-radius:12px;font-weight:700;font-size:.95em;cursor:pointer;font-family:inherit;}
+.modal-btn:hover{filter:brightness(1.1);}
+
+/* Speed */
+.speed-bar{position:absolute;top:6px;right:16px;z-index:20;display:flex;gap:3px;}
+.spd-btn{background:rgba(255,255,255,.8);border:2px solid var(--lpink);padding:3px 8px;border-radius:6px;cursor:pointer;font-weight:700;font-size:.7em;font-family:inherit;}
+.spd-btn.active{background:var(--pink);color:#fff;border-color:var(--pink);}
+.time-lbl{position:absolute;top:6px;left:16px;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:8px;font-size:.75em;font-weight:700;z-index:20;}
+
+/* Hint text */
+.hint{position:absolute;top:86px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.7);padding:3px 12px;border-radius:8px;font-size:.7em;color:#aaa;z-index:20;pointer-events:none;}
+
+/* Item tooltip */
+.ttip{position:fixed;background:rgba(60,40,55,.92);color:#fff;padding:8px 12px;border-radius:10px;font-size:.78em;font-weight:700;z-index:500;pointer-events:none;display:none;max-width:200px;line-height:1.4;}
+.ttip .tt-name{color:var(--yellow);margin-bottom:2px;}
+.ttip .tt-desc{font-weight:400;color:#ddd;font-size:.9em;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:#fef5f8;}
+::-webkit-scrollbar-thumb{background:var(--lpink);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--pink);}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>🐱 喵星人养成记</h1>
+  <div class="hdr-right">
+    <div class="coin-box"><div class="coin-icon">💰</div><span id="coins">500</span> 喵币</div>
+  </div>
+</div>
+
+<!-- Name Modal -->
+<div class="modal-bg" id="nameModal">
+  <div class="modal">
+    <h2>🐱 给猫咪取个名字吧！</h2>
+    <p style="margin-bottom:12px;color:#999;font-size:.9em;">一个可爱的名字会让它更开心哦～</p>
+    <input id="nameInput" placeholder="输入猫咪的名字..." maxlength="10">
+    <br><button class="modal-btn" onclick="setName()">确定！</button>
+  </div>
+</div>
+
+<div class="ttip" id="tooltip"></div>
+<div id="achieveBox"></div>
+
+<div class="main">
+  <!-- LEFT PANEL -->
+  <div class="sidebar-left">
+    <div class="cat-info">
+      <div class="cat-nm" id="catName" onclick="openNameModal()">小喵</div>
+      <div class="cat-age" id="catAge">第 1 天</div>
+      <div class="cat-stg" id="catStage">🍼 幼猫</div>
+    </div>
+    <div>
+      <div class="sbar"><div class="sbar-lbl"><span>🍖 饱食</span><span id="vHunger">80</span></div><div class="sbar-track"><div class="sbar-fill hunger" id="bHunger" style="width:80%"></div></div></div>
+      <div class="sbar"><div class="sbar-lbl"><span>💧 水分</span><span id="vThirst">80</span></div><div class="sbar-track"><div class="sbar-fill thirst" id="bThirst" style="width:80%"></div></div></div>
+      <div class="sbar"><div class="sbar-lbl"><span>😺 心情</span><span id="vHappy">70</span></div><div class="sbar-track"><div class="sbar-fill happy" id="bHappy" style="width:70%"></div></div></div>
+      <div class="sbar"><div class="sbar-lbl"><span>⚡ 精力</span><span id="vEnergy">100</span></div><div class="sbar-track"><div class="sbar-fill energy" id="bEnergy" style="width:100%"></div></div></div>
+      <div class="sbar"><div class="sbar-lbl"><span>✨ 清洁</span><span id="vClean">90</span></div><div class="sbar-track"><div class="sbar-fill clean" id="bClean" style="width:90%"></div></div></div>
+      <div class="sbar"><div class="sbar-lbl"><span>🌱 成长</span><span id="vGrowth">0/100</span></div><div class="sbar-track"><div class="sbar-fill growth" id="bGrowth" style="width:0%"></div></div></div>
+    </div>
+    <div class="section-title">🎮 互动</div>
+    <div class="act-grid">
+      <button class="act-btn c1" onclick="doFeed()"><span class="ico">🍖</span>喂食</button>
+      <button class="act-btn c2" onclick="doWater()"><span class="ico">💧</span>喂水</button>
+      <button class="act-btn c3" onclick="doPlay()"><span class="ico">🧶</span>玩耍</button>
+      <button class="act-btn c4" onclick="doPet()"><span class="ico">🤚</span>撸猫</button>
+      <button class="act-btn c5" onclick="doSleep()"><span class="ico">😴</span>睡觉</button>
+      <button class="act-btn c6" onclick="doClean()"><span class="ico">🧹</span>清洁</button>
+    </div>
+    <div style="margin-top:auto;padding-top:8px;border-top:1px solid #f0e6ed;">
+      <div style="font-size:.7em;color:#bbb;text-align:center;">WASD/方向键 移动猫咪<br>点击房间空地移动<br>双击家具可移除</div>
+    </div>
+  </div>
+
+  <!-- CENTER: ROOM -->
+  <div class="room-wrap">
+    <div class="room" id="room" tabindex="0">
+      <div class="room-floor"></div>
+      <div class="room-wall-top"></div>
+      <div class="room-wall-left"></div>
+      <div class="room-wall-right"></div>
+      <div class="room-wall-bottom"></div>
+      <div class="wall-window"></div>
+      <div class="wall-window2"></div>
+      <div class="wall-clock" id="wallClock">🕐</div>
+      <div class="wall-pic">🐱</div>
+      <div class="wall-pic2">🌸</div>
+      <div class="time-lbl" id="timeLbl">☀️ 早上 08:00</div>
+      <div class="speed-bar">
+        <button class="spd-btn active" onclick="setSpd(1)">1x</button>
+        <button class="spd-btn" onclick="setSpd(2)">2x</button>
+        <button class="spd-btn" onclick="setSpd(5)">5x</button>
+      </div>
+      <div class="hint">WASD / 方向键 / 点击空地移动猫咪</div>
+      <div class="room-objects" id="roomObjects"></div>
+
+      <!-- Cat entity -->
+      <div class="cat-entity dir-right stage-0" id="catEntity" style="left:320px;top:280px;">
+        <div class="cat-sprite">
+          <img class="cat-img" src="cat.png" alt="cat" draggable="false">
+          <div class="cat-shadow"></div>
+        </div>
+      </div>
+
+      <div class="msg-area" id="msgArea"></div>
+    </div>
+    <div class="decor-bar" id="decorBar">
+      <span id="decorTxt">📦 点击房间放置家具</span>
+      <button onclick="confirmPlace()">✅ 确认</button>
+      <button class="cancel" onclick="cancelPlace()">❌ 取消</button>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: SHOP -->
+  <div class="sidebar-right">
+    <div class="shop-tabs">
+      <button class="shop-tab active" onclick="shopTab('shop')">🛒 商店</button>
+      <button class="shop-tab" onclick="shopTab('bag')">🎒 背包</button>
+      <button class="shop-tab" onclick="shopTab('furn')">🏠 家具</button>
+    </div>
+    <div class="shop-body" id="shopBody"></div>
+  </div>
+</div>
+
+<script>
+// =============== GAME STATE ===============
+const S = {
+  name:'小喵',coins:500,
+  hunger:80,thirst:80,happy:70,energy:100,clean:90,
+  growth:0,stage:0,
+  day:1,hour:8,minute:0,speed:1,
+  sleeping:false,
+  catX:320,catY:280,catDir:'right',
+  inv:{},furniture:[],placed:[],
+  achievements:new Set(),
+  totalPets:0,totalFeeds:0,totalPlays:0,
+  placingItem:null,placingGhost:null,
+};
+
+// =============== ITEM DATABASE ===============
+const ITEMS = {
+  // -- Food --
+  food_kibble:{name:'猫粮',icon:'🍖',price:10,cat:'food',desc:'普通猫粮 +20饱食',fx:{hunger:20}},
+  food_fish:{name:'小鱼干',icon:'🐟',price:25,cat:'food',desc:'美味鱼干 +35饱食 +5心情',fx:{hunger:35,happy:5}},
+  food_can:{name:'高级罐头',icon:'🥫',price:50,cat:'food',desc:'顶级罐头 +50饱食 +15心情',fx:{hunger:50,happy:15}},
+  food_cake:{name:'猫蛋糕',icon:'🎂',price:80,cat:'food',desc:'特制蛋糕 +40饱食 +30心情',fx:{hunger:40,happy:30}},
+  food_chicken:{name:'鸡胸肉',icon:'🍗',price:35,cat:'food',desc:'高蛋白 +30饱食 +5成长',fx:{hunger:30,growth:5}},
+  food_shrimp:{name:'鲜虾',icon:'🦐',price:45,cat:'food',desc:'新鲜大虾 +35饱食 +10心情',fx:{hunger:35,happy:10}},
+  food_treat:{name:'小零食',icon:'🍪',price:15,cat:'food',desc:'酥脆零食 +10饱食 +8心情',fx:{hunger:10,happy:8}},
+  // -- Water --
+  water_bowl:{name:'清水',icon:'💧',price:5,cat:'water',desc:'一碗清水 +25水分',fx:{thirst:25}},
+  water_milk:{name:'猫牛奶',icon:'🥛',price:20,cat:'water',desc:'营养牛奶 +40水分 +8成长',fx:{thirst:40,growth:8}},
+  water_soup:{name:'鸡汤',icon:'🍜',price:30,cat:'water',desc:'暖暖鸡汤 +30水分 +15饱食',fx:{thirst:30,hunger:15}},
+  // -- Toys --
+  toy_ball:{name:'毛线球',icon:'🧶',price:30,cat:'toy',desc:'经典玩具 +15心情',fx:{happy:15}},
+  toy_wand:{name:'逗猫棒',icon:'🪄',price:60,cat:'toy',desc:'超级逗猫棒 +30心情 +5成长',fx:{happy:30,growth:5}},
+  toy_laser:{name:'激光笔',icon:'🔴',price:100,cat:'toy',desc:'激光追逐 +40心情 +10成长',fx:{happy:40,growth:10}},
+  toy_mouse:{name:'老鼠玩具',icon:'🐭',price:45,cat:'toy',desc:'仿真老鼠 +25心情',fx:{happy:25}},
+  toy_tunnel:{name:'猫隧道',icon:'🕳️',price:70,cat:'toy',desc:'钻来钻去 +35心情 +8成长',fx:{happy:35,growth:8}},
+  toy_feather:{name:'羽毛',icon:'🪶',price:20,cat:'toy',desc:'轻飘羽毛 +12心情',fx:{happy:12}},
+  // -- Care --
+  care_brush:{name:'梳毛刷',icon:'🪮',price:25,cat:'care',desc:'梳理毛发 +30清洁 +5心情',fx:{clean:30,happy:5}},
+  care_shampoo:{name:'猫咪沐浴露',icon:'🧴',price:35,cat:'care',desc:'洗香香 +50清洁 +10心情',fx:{clean:50,happy:10}},
+  care_med:{name:'营养膏',icon:'💊',price:40,cat:'care',desc:'增强体质 +15成长 +10精力',fx:{growth:15,energy:10}},
+  care_vitamin:{name:'维生素',icon:'💉',price:30,cat:'care',desc:'补充营养 +10成长 +5各属性',fx:{growth:10,hunger:5,thirst:5,happy:5,energy:5}},
+  care_collar:{name:'铃铛项圈',icon:'🔔',price:50,cat:'care',desc:'叮叮当当 +20心情',fx:{happy:20}},
+  care_hat:{name:'小帽子',icon:'🎩',price:40,cat:'care',desc:'绅士风度 +15心情',fx:{happy:15}},
+  // -- Furniture --
+  f_bed:{name:'猫窝',icon:'🛏️',price:80,cat:'furn',desc:'舒适猫窝 精力恢复+50%',w:64,h:48,bonus:'energy_regen'},
+  f_litter:{name:'猫砂盆',icon:'🚽',price:60,cat:'furn',desc:'干净猫砂盆 自动清洁',w:56,h:40,bonus:'auto_clean'},
+  f_tower:{name:'猫爬架',icon:'🗼',price:150,cat:'furn',desc:'三层猫爬架 心情恢复+',w:48,h:80,bonus:'happy_regen'},
+  f_bowl:{name:'食盆',icon:'🍲',price:40,cat:'furn',desc:'可爱食盆 喂食+25%',w:40,h:30,bonus:'feed_boost'},
+  f_fountain:{name:'饮水机',icon:'⛲',price:100,cat:'furn',desc:'自动饮水 水分缓慢恢复',w:40,h:48,bonus:'water_regen'},
+  f_sofa:{name:'小沙发',icon:'🛋️',price:120,cat:'furn',desc:'柔软沙发 撸猫+50%',w:72,h:48,bonus:'pet_boost'},
+  f_plant:{name:'猫薄荷',icon:'🌿',price:35,cat:'furn',desc:'猫薄荷盆栽 +心情/分钟',w:32,h:40,bonus:'catnip'},
+  f_scratch:{name:'猫抓板',icon:'📦',price:55,cat:'furn',desc:'磨爪子 +成长/分钟',w:44,h:52,bonus:'scratch_growth'},
+  f_tv:{name:'电视机',icon:'📺',price:200,cat:'furn',desc:'猫咪频道 大幅提升心情',w:64,h:56,bonus:'tv_happy'},
+  f_fridge:{name:'冰箱',icon:'🧊',price:180,cat:'furn',desc:'保鲜食物 喂食效果翻倍',w:48,h:64,bonus:'feed_double'},
+  f_lamp:{name:'台灯',icon:'💡',price:45,cat:'furn',desc:'温馨灯光 夜晚心情不下降',w:28,h:44,bonus:'night_light'},
+  f_rug:{name:'地毯',icon:'🟫',price:60,cat:'furn',desc:'柔软地毯 精力恢复+',w:80,h:56,bonus:'rug_rest'},
+  f_bookshelf:{name:'书架',icon:'📚',price:90,cat:'furn',desc:'满满的书 成长+10%',w:56,h:68,bonus:'bookshelf'},
+  f_piano:{name:'小钢琴',icon:'🎹',price:250,cat:'furn',desc:'弹琴取乐 玩耍效果翻倍',w:64,h:48,bonus:'piano'},
+  f_aquarium:{name:'鱼缸',icon:'🐠',price:130,cat:'furn',desc:'看鱼发呆 持续+心情',w:52,h:44,bonus:'aquarium'},
+  f_heater:{name:'暖炉',icon:'🔥',price:110,cat:'furn',desc:'暖暖的 精力和心情恢复+',w:40,h:48,bonus:'heater'},
+  f_mirror:{name:'镜子',icon:'🪞',price:70,cat:'furn',desc:'臭美用 清洁下降更慢',w:36,h:52,bonus:'mirror'},
+  f_clock:{name:'布谷钟',icon:'🕰️',price:85,cat:'furn',desc:'整点报时 每小时+5喵币',w:36,h:52,bonus:'clock_income'},
+  f_hammock:{name:'吊床',icon:'🪢',price:95,cat:'furn',desc:'晃悠悠 睡觉恢复翻倍',w:64,h:36,bonus:'hammock'},
+  f_toy_box:{name:'玩具箱',icon:'🧸',price:75,cat:'furn',desc:'满满的玩具 玩耍不消耗精力',w:48,h:40,bonus:'toy_box'},
+};
+
+// =============== SHOP CATEGORIES ===============
+const SHOP_CATS = [
+  {key:'food',label:'🍖 食物',filter:i=>i.cat==='food'},
+  {key:'water',label:'💧 饮品',filter:i=>i.cat==='water'},
+  {key:'toy',label:'🧶 玩具',filter:i=>i.cat==='toy'},
+  {key:'care',label:'💊 护理 & 装扮',filter:i=>i.cat==='care'},
+  {key:'furn',label:'🏠 家具',filter:i=>i.cat==='furn'},
+];
+
+// =============== ROOM BOUNDS ===============
+const ROOM_W=700,ROOM_H=520;
+const WALK_MIN_X=18,WALK_MAX_X=ROOM_W-60,WALK_MIN_Y=84,WALK_MAX_Y=ROOM_H-24;
+const CAT_SPD=2.5;
+
+// =============== MOVEMENT ===============
+const keys={};
+let targetX=null,targetY=null;
+let catAnimTimer=null;
+let moveInterval=null;
+
+function initControls(){
+  const room=document.getElementById('room');
+  room.addEventListener('keydown',e=>{
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(e.key)){
+      keys[e.key]=true;targetX=null;targetY=null;e.preventDefault();
+    }
+  });
+  room.addEventListener('keyup',e=>{keys[e.key]=false;});
+  room.addEventListener('click',e=>{
+    if(S.placingItem){placeFurnitureAt(e);return;}
+    const rect=room.getBoundingClientRect();
+    targetX=Math.max(WALK_MIN_X,Math.min(WALK_MAX_X,e.clientX-rect.left-24));
+    targetY=Math.max(WALK_MIN_Y,Math.min(WALK_MAX_Y,e.clientY-rect.top-24));
+  });
+  room.focus();
+
+  moveInterval=setInterval(()=>{
+    if(S.sleeping)return;
+    let dx=0,dy=0;
+    if(keys['ArrowLeft']||keys['a'])dx=-1;
+    if(keys['ArrowRight']||keys['d'])dx=1;
+    if(keys['ArrowUp']||keys['w'])dy=-1;
+    if(keys['ArrowDown']||keys['s'])dy=1;
+
+    // Click-to-move
+    if(dx===0&&dy===0&&targetX!==null){
+      const tdx=targetX-S.catX,tdy=targetY-S.catY;
+      const dist=Math.sqrt(tdx*tdx+tdy*tdy);
+      if(dist<4){targetX=null;targetY=null;}
+      else{dx=tdx/dist;dy=tdy/dist;}
+    }
+
+    if(dx===0&&dy===0){
+      document.getElementById('catEntity').classList.remove('walking');
+      return;
+    }
+
+    // Normalize diagonal
+    const len=Math.sqrt(dx*dx+dy*dy);
+    dx=dx/len*CAT_SPD;dy=dy/len*CAT_SPD;
+
+    S.catX=Math.max(WALK_MIN_X,Math.min(WALK_MAX_X,S.catX+dx));
+    S.catY=Math.max(WALK_MIN_Y,Math.min(WALK_MAX_Y,S.catY+dy));
+
+    // Direction
+    if(Math.abs(dx)>Math.abs(dy)){
+      S.catDir=dx>0?'right':'left';
+    } else {
+      S.catDir=dy>0?'down':'up';
+    }
+
+    const ent=document.getElementById('catEntity');
+    ent.style.left=S.catX+'px';
+    ent.style.top=S.catY+'px';
+    ent.classList.add('walking');
+    updateCatDir();
+  },16);
+}
+
+function updateCatDir(){
+  const ent=document.getElementById('catEntity');
+  ent.classList.remove('dir-left','dir-right','dir-up','dir-down');
+  ent.classList.add('dir-'+S.catDir);
+}
+
+// =============== ACTIONS ===============
+function doFeed(){
+  const fi=Object.keys(S.inv).filter(k=>ITEMS[k]?.cat==='food'&&S.inv[k]>0);
+  if(fi.length>0){
+    const best=fi.sort((a,b)=>(ITEMS[b].fx.hunger||0)-(ITEMS[a].fx.hunger||0))[0];
+    useItem(best);return;
+  }
+  if(S.coins<5)return msg('喵币不够了！💸');
+  S.coins-=5;
+  applyFx({hunger:15});
+  S.totalFeeds++;S.growth+=.5;
+  catAnim('eat');showEmote('😋');msg('喂了一些猫粮～');
+  checkAch();updateUI();
+}
+function doWater(){
+  const wi=Object.keys(S.inv).filter(k=>ITEMS[k]?.cat==='water'&&S.inv[k]>0);
+  if(wi.length>0){useItem(wi[0]);return;}
+  if(S.coins<3)return msg('喵币不够了！💸');
+  S.coins-=3;applyFx({thirst:20});
+  catAnim('eat');showEmote('💧');msg('喝了一碗水～');updateUI();
+}
+function doPlay(){
+  if(S.energy<10)return msg('猫咪太累了，休息一下吧～');
+  if(S.sleeping)return msg('猫咪在睡觉呢... 💤');
+  const ti=Object.keys(S.inv).filter(k=>ITEMS[k]?.cat==='toy'&&S.inv[k]>0);
+  if(ti.length>0){
+    const best=ti.sort((a,b)=>(ITEMS[b].fx.happy||0)-(ITEMS[a].fx.happy||0))[0];
+    useItem(best);return;
+  }
+  let eDrain=8;
+  if(hasBonus('toy_box'))eDrain=0;
+  let hpGain=10,grGain=1;
+  if(hasBonus('piano')){hpGain*=2;grGain*=2;}
+  S.happy=Math.min(100,S.happy+hpGain);S.energy=Math.max(0,S.energy-eDrain);
+  S.growth+=grGain;S.totalPlays++;
+  catAnim('play');showEmote('🎉');msg('和猫咪玩耍了～');
+  checkAch();updateUI();
+}
+function doPet(){
+  if(S.sleeping){msg('轻轻摸了摸睡着的猫咪～');S.happy=Math.min(100,S.happy+3);updateUI();return;}
+  let bonus=hasBonus('pet_boost')?1.5:1;
+  S.happy=Math.min(100,S.happy+8*bonus);S.totalPets++;S.growth+=.3;
+  showEmote(['😻','💕','🥰','💗'][Math.random()*4|0]);
+  if(S.totalPets%10===0)msg(`已经撸了 ${S.totalPets} 次猫了！`);
+  catAnim('pet');checkAch();updateUI();
+}
+function doSleep(){
+  if(S.sleeping)return msg('猫咪已经在睡觉了～');
+  S.sleeping=true;
+  const ent=document.getElementById('catEntity');
+  ent.classList.add('sleeping');ent.classList.remove('walking');
+  // Add zzz
+  let z=document.createElement('div');z.className='zzz';z.id='zzzEl';z.textContent='💤';
+  ent.appendChild(z);
+  showEmote('😴');msg('猫咪睡着了... 晚安～ 🌙');updateUI();
+}
+function doWake(){
+  S.sleeping=false;
+  const ent=document.getElementById('catEntity');
+  ent.classList.remove('sleeping');
+  const z=document.getElementById('zzzEl');if(z)z.remove();
+  showEmote('😺');msg('猫咪醒啦！精神满满～');updateUI();
+}
+function doClean(){
+  const ci=Object.keys(S.inv).filter(k=>ITEMS[k]?.cat==='care'&&S.inv[k]>0);
+  if(ci.length>0){useItem(ci[0]);return;}
+  S.clean=Math.min(100,S.clean+25);S.happy=Math.min(100,S.happy+3);
+  catAnim('pet');showEmote('✨');msg('打扫干净了～');updateUI();
+}
+
+function applyFx(fx){
+  let feedMul=1;
+  if(hasBonus('feed_boost'))feedMul=1.25;
+  if(hasBonus('feed_double'))feedMul=2;
+  if(fx.hunger)S.hunger=Math.min(100,S.hunger+fx.hunger*feedMul);
+  if(fx.thirst)S.thirst=Math.min(100,S.thirst+fx.thirst);
+  if(fx.happy)S.happy=Math.min(100,S.happy+fx.happy);
+  if(fx.energy)S.energy=Math.min(100,S.energy+fx.energy);
+  if(fx.clean)S.clean=Math.min(100,S.clean+fx.clean);
+  if(fx.growth)S.growth+=fx.growth*(hasBonus('bookshelf')?1.1:1);
+}
+
+function useItem(id){
+  if(!S.inv[id]||S.inv[id]<=0)return;
+  const it=ITEMS[id];
+  S.inv[id]--;if(S.inv[id]<=0)delete S.inv[id];
+  applyFx(it.fx);
+  if(it.cat==='food'){catAnim('eat');showEmote('😋');msg(`喂了${it.name}～`);S.totalFeeds++;S.growth+=.5;}
+  else if(it.cat==='water'){catAnim('eat');showEmote('💧');msg(`喝了${it.name}～`);}
+  else if(it.cat==='toy'){
+    if(S.energy<10){S.inv[id]=(S.inv[id]||0)+1;return msg('猫咪太累了！');}
+    let eDrain=5;if(hasBonus('toy_box'))eDrain=0;
+    S.energy=Math.max(0,S.energy-eDrain);S.totalPlays++;S.growth+=1;
+    catAnim('play');showEmote('🎉');msg(`用${it.name}玩耍了～`);
+  }
+  else if(it.cat==='care'){catAnim('pet');showEmote('✨');msg(`使用了${it.name}～`);}
+  renderBag();checkAch();updateUI();
+}
+
+// =============== CAT ANIMATIONS ===============
+function catAnim(type){
+  if(S.sleeping&&type!=='sleep')doWake();
+  const ent=document.getElementById('catEntity');
+  ent.classList.remove('walking');
+  clearTimeout(catAnimTimer);
+  // Brief visual feedback via emote is enough
+  catAnimTimer=setTimeout(()=>{},1500);
+}
+
+function showEmote(emoji){
+  const ent=document.getElementById('catEntity');
+  const e=document.createElement('div');e.className='emote';e.textContent=emoji;
+  ent.appendChild(e);setTimeout(()=>e.remove(),1200);
+}
+
+// =============== MESSAGES ===============
+function msg(text){
+  const area=document.getElementById('msgArea');
+  const m=document.createElement('div');m.className='msg-toast';m.textContent=text;
+  area.appendChild(m);
+  setTimeout(()=>m.remove(),3500);
+  while(area.children.length>3)area.firstChild.remove();
+}
+
+// =============== SHOP SYSTEM ===============
+let currentShopTab='shop';
+
+function shopTab(tab){
+  currentShopTab=tab;
+  document.querySelectorAll('.shop-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['shop','bag','furn'][i]===tab);
+  });
+  renderShopBody();
+}
+
+function renderShopBody(){
+  const body=document.getElementById('shopBody');
+  if(currentShopTab==='shop')renderShop(body);
+  else if(currentShopTab==='bag')renderBagInto(body);
+  else renderFurnInto(body);
+}
+
+function renderShop(body){
+  let html='';
+  for(const cat of SHOP_CATS){
+    html+=`<div class="shop-cat"><div class="shop-cat-title">${cat.label}</div>`;
+    for(const [id,it] of Object.entries(ITEMS)){
+      if(!cat.filter(it))continue;
+      html+=`<div class="shop-item" onclick="buyItem('${id}')" onmouseenter="showTip(event,'${id}')" onmouseleave="hideTip()">
+        <div class="si-icon">${it.icon}</div>
+        <div class="si-info"><div class="si-name">${it.name}</div><div class="si-desc">${it.desc}</div></div>
+        <div class="si-price">💰${it.price}</div>
+      </div>`;
+    }
+    html+='</div>';
+  }
+  body.innerHTML=html;
+}
+
+function renderBag(){if(currentShopTab==='bag')renderShopBody();}
+function renderBagInto(body){
+  const items=Object.entries(S.inv).filter(([,c])=>c>0);
+  if(!items.length){body.innerHTML='<div class="empty-msg">背包空空的～去商店逛逛吧！</div>';return;}
+  let html='<div class="inv-grid">';
+  for(const [id,count] of items){
+    const it=ITEMS[id];if(!it)continue;
+    html+=`<div class="inv-slot" onclick="useItem('${id}')" onmouseenter="showTip(event,'${id}')" onmouseleave="hideTip()">
+      <div class="is-icon">${it.icon}</div><div class="is-count">×${count}</div>
+      <div class="is-name">${it.name}</div>
+    </div>`;
+  }
+  html+='</div>';
+  body.innerHTML=html;
+}
+
+function renderFurnInto(body){
+  // Show owned furniture not yet placed, and placed ones
+  const counts={};
+  S.furniture.forEach(id=>counts[id]=(counts[id]||0)+1);
+  S.placed.forEach(p=>{if(counts[p.id])counts[p.id]--;});
+  const avail=Object.entries(counts).filter(([,c])=>c>0);
+
+  let html='<p style="font-size:.78em;color:#999;margin-bottom:8px;">点击家具 → 点击房间放置</p>';
+  if(!avail.length&&!S.placed.length){
+    html+='<div class="empty-msg">还没有家具～去商店买吧！</div>';
+    body.innerHTML=html;return;
+  }
+
+  if(avail.length){
+    html+='<div style="font-size:.78em;font-weight:700;color:var(--purple);margin-bottom:4px;">📦 待放置</div><div class="inv-grid">';
+    for(const [id,count] of avail){
+      const it=ITEMS[id];
+      const sel=S.placingItem===id?' selected':'';
+      html+=`<div class="inv-slot${sel}" onclick="startPlace('${id}')" onmouseenter="showTip(event,'${id}')" onmouseleave="hideTip()">
+        <div class="is-icon">${it.icon}</div>${count>1?`<div class="is-count">×${count}</div>`:''}
+        <div class="is-name">${it.name}</div>
+      </div>`;
+    }
+    html+='</div>';
+  }
+
+  if(S.placed.length){
+    html+='<div style="font-size:.78em;font-weight:700;color:var(--green);margin:10px 0 4px;">✅ 已放置 (双击移除)</div><div class="inv-grid">';
+    for(let i=0;i<S.placed.length;i++){
+      const p=S.placed[i],it=ITEMS[p.id];
+      html+=`<div class="inv-slot" onclick="removeFurn(${i})" onmouseenter="showTip(event,'${p.id}')" onmouseleave="hideTip()">
+        <div class="is-icon">${it.icon}</div>
+        <div class="is-name">${it.name}</div>
+      </div>`;
+    }
+    html+='</div>';
+  }
+  body.innerHTML=html;
+}
+
+function buyItem(id){
+  const it=ITEMS[id];
+  if(S.coins<it.price)return msg('喵币不够了！💸');
+  S.coins-=it.price;
+  if(it.cat==='furn'){
+    S.furniture.push(id);
+    msg(`买了${it.name}！去家具页放置吧～`);
+    if(currentShopTab==='furn')renderShopBody();
+  } else {
+    S.inv[id]=(S.inv[id]||0)+1;
+    msg(`买了${it.name}！`);
+    if(currentShopTab==='bag')renderShopBody();
+  }
+  updateUI();
+}
+
+// =============== FURNITURE PLACEMENT ===============
+function startPlace(id){
+  S.placingItem=id;
+  document.getElementById('decorBar').classList.add('show');
+  document.getElementById('decorTxt').textContent=`📦 点击房间放置「${ITEMS[id].name}」`;
+  renderShopBody();
+}
+
+function placeFurnitureAt(e){
+  if(!S.placingItem)return;
+  const room=document.getElementById('room');
+  const rect=room.getBoundingClientRect();
+  const x=e.clientX-rect.left;
+  const y=e.clientY-rect.top;
+  if(y<85||y>ROOM_H-16||x<16||x>ROOM_W-16)return;
+
+  const it=ITEMS[S.placingItem];
+  S.placed.push({id:S.placingItem,x:x-it.w/2,y:y-it.h/2});
+  msg(`放置了${it.name}！ ${it.icon}`);
+  S.placingItem=null;
+  document.getElementById('decorBar').classList.remove('show');
+  renderPlaced();renderShopBody();
+}
+
+function cancelPlace(){
+  S.placingItem=null;
+  document.getElementById('decorBar').classList.remove('show');
+  renderShopBody();
+}
+function confirmPlace(){cancelPlace();}
+
+function removeFurn(idx){
+  const p=S.placed[idx];
+  msg(`移除了${ITEMS[p.id].name}`);
+  S.placed.splice(idx,1);
+  renderPlaced();renderShopBody();
+}
+
+function renderPlaced(){
+  const container=document.getElementById('roomObjects');
+  container.innerHTML='';
+  S.placed.forEach((p,idx)=>{
+    const it=ITEMS[p.id];if(!it)return;
+    const div=document.createElement('div');
+    div.className='placed-furn';
+    div.style.cssText=`left:${p.x}px;top:${p.y}px;width:${it.w}px;height:${it.h}px;font-size:${Math.max(it.w,it.h)*.55}px;z-index:${Math.floor(p.y)};`;
+    div.textContent=it.icon;
+    div.title=it.name+' (双击移除)';
+    div.ondblclick=(e)=>{e.stopPropagation();removeFurn(idx);};
+
+    // Drag
+    let dragging=false;
+    div.onmousedown=(e)=>{
+      e.stopPropagation();e.preventDefault();dragging=true;
+      const sx=e.clientX,sy=e.clientY,ox=p.x,oy=p.y;
+      const mv=me=>{
+        if(!dragging)return;
+        p.x=Math.max(16,Math.min(ROOM_W-it.w-16,ox+(me.clientX-sx)));
+        p.y=Math.max(85,Math.min(ROOM_H-it.h-16,oy+(me.clientY-sy)));
+        div.style.left=p.x+'px';div.style.top=p.y+'px';
+        div.style.zIndex=Math.floor(p.y);
+      };
+      const up=()=>{dragging=false;document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);};
+      document.addEventListener('mousemove',mv);
+      document.addEventListener('mouseup',up);
+    };
+    container.appendChild(div);
+  });
+}
+
+// =============== TOOLTIP ===============
+function showTip(e,id){
+  const it=ITEMS[id];if(!it)return;
+  const tip=document.getElementById('tooltip');
+  tip.innerHTML=`<div class="tt-name">${it.icon} ${it.name}</div><div class="tt-desc">${it.desc}</div>`;
+  tip.style.display='block';
+  tip.style.left=(e.clientX+12)+'px';
+  tip.style.top=(e.clientY-10)+'px';
+}
+function hideTip(){document.getElementById('tooltip').style.display='none';}
+
+// =============== GAME LOOP ===============
+function startLoop(){
+  setInterval(()=>{
+    S.minute+=10*S.speed;
+    while(S.minute>=60){
+      S.minute-=60;S.hour++;
+      // Hourly decay
+      if(!S.sleeping){
+        S.hunger=Math.max(0,S.hunger-2);
+        S.thirst=Math.max(0,S.thirst-2.5);
+        S.happy=Math.max(0,S.happy-1.5-(hasBonus('night_light')&&(S.hour>=21||S.hour<6)?1.5:0));
+        if(!(hasBonus('night_light')&&(S.hour>=21||S.hour<6)))
+          S.happy=Math.max(0,S.happy);
+        S.energy=Math.max(0,S.energy-1);
+        S.clean=Math.max(0,S.clean-(hasBonus('mirror')?.5:1));
+      } else {
+        let eRegen=5;
+        if(hasBonus('energy_regen'))eRegen*=1.5;
+        if(hasBonus('hammock'))eRegen*=2;
+        if(hasBonus('rug_rest'))eRegen*=1.3;
+        S.energy=Math.min(100,S.energy+eRegen);
+        S.hunger=Math.max(0,S.hunger-1);
+        S.thirst=Math.max(0,S.thirst-1);
+      }
+      // Furniture hourly bonuses
+      if(hasBonus('water_regen'))S.thirst=Math.min(100,S.thirst+1.5);
+      if(hasBonus('happy_regen'))S.happy=Math.min(100,S.happy+1);
+      if(hasBonus('catnip'))S.happy=Math.min(100,S.happy+.8);
+      if(hasBonus('auto_clean'))S.clean=Math.min(100,S.clean+2);
+      if(hasBonus('scratch_growth'))S.growth+=.5;
+      if(hasBonus('tv_happy'))S.happy=Math.min(100,S.happy+2);
+      if(hasBonus('aquarium'))S.happy=Math.min(100,S.happy+1);
+      if(hasBonus('heater')){S.energy=Math.min(100,S.energy+.5);S.happy=Math.min(100,S.happy+.5);}
+      if(hasBonus('clock_income'))S.coins+=5;
+
+      // Good care growth
+      if(S.hunger>50&&S.thirst>50&&S.happy>50)S.growth+=1;
+    }
+    while(S.hour>=24){
+      S.hour-=24;S.day++;
+      const income=20+S.day*5;S.coins+=income;
+      msg(`新的一天！+${income}喵币 💰`);
+    }
+
+    // Growth stages
+    if(S.stage===0&&S.growth>=100){S.stage=1;S.growth=0;msg('🎉 猫咪长大了！少年期！');showAchieve('🌟 猫咪进入少年期！');}
+    else if(S.stage===1&&S.growth>=250){S.stage=2;S.growth=0;msg('🎉 猫咪成年了！');showAchieve('👑 猫咪成年了！');}
+
+    // Low stat emotes
+    if(S.hunger<10&&Math.random()<.08)showEmote('😿');
+    if(S.thirst<10&&Math.random()<.08)showEmote('🥵');
+
+    // Random idle movement
+    if(!S.sleeping&&Math.random()<.015*S.speed&&!Object.values(keys).some(v=>v)&&targetX===null){
+      targetX=WALK_MIN_X+Math.random()*(WALK_MAX_X-WALK_MIN_X);
+      targetY=WALK_MIN_Y+Math.random()*(WALK_MAX_Y-WALK_MIN_Y);
+    }
+
+    // Auto sleep/wake
+    if(S.hour>=22&&!S.sleeping&&S.energy<30)doSleep();
+    if(S.hour>=7&&S.hour<8&&S.sleeping)doWake();
+
+    updateUI();save();
+  },1000);
+}
+
+// =============== UI UPDATE ===============
+function updateUI(){
+  document.getElementById('coins').textContent=S.coins;
+  document.getElementById('catName').textContent=S.name;
+  document.getElementById('catAge').textContent=`第 ${S.day} 天`;
+  const stages=['🍼 幼猫','🐱 少年猫','👑 成年猫'];
+  document.getElementById('catStage').textContent=stages[S.stage];
+
+  uBar('Hunger',S.hunger);uBar('Thirst',S.thirst);uBar('Happy',S.happy);
+  uBar('Energy',S.energy);uBar('Clean',S.clean);
+  const gmax=S.stage===0?100:S.stage===1?250:999;
+  document.getElementById('vGrowth').textContent=`${Math.floor(S.growth)}/${gmax}`;
+  document.getElementById('bGrowth').style.width=`${S.growth/gmax*100}%`;
+
+  // Cat growth stage class
+  const ent=document.getElementById('catEntity');
+  ent.classList.remove('stage-0','stage-1','stage-2');
+  ent.classList.add('stage-'+S.stage);
+
+  // Time
+  const h=Math.floor(S.hour),m=Math.floor(S.minute);
+  let per,emo;
+  if(h>=6&&h<12){per='早上';emo='☀️';}
+  else if(h>=12&&h<14){per='中午';emo='🌤️';}
+  else if(h>=14&&h<18){per='下午';emo='⛅';}
+  else if(h>=18&&h<21){per='傍晚';emo='🌅';}
+  else{per='夜晚';emo='🌙';}
+  document.getElementById('timeLbl').textContent=`${emo} ${per} ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+
+  // Wall clock
+  const clocks=['🕐','🕑','🕒','🕓','🕔','🕕','🕖','🕗','🕘','🕙','🕚','🕛'];
+  document.getElementById('wallClock').textContent=clocks[h%12];
+}
+
+function uBar(n,v){
+  document.getElementById('v'+n).textContent=Math.floor(v);
+  document.getElementById('b'+n).style.width=v+'%';
+}
+
+function hasBonus(b){return S.placed.some(p=>ITEMS[p.id]?.bonus===b);}
+
+// =============== SPEED ===============
+function setSpd(s){
+  S.speed=s;
+  document.querySelectorAll('.spd-btn').forEach(b=>b.classList.toggle('active',b.textContent===s+'x'));
+}
+
+// =============== NAME ===============
+function openNameModal(){
+  document.getElementById('nameInput').value=S.name;
+  document.getElementById('nameModal').classList.add('show');
+  document.getElementById('nameInput').focus();
+}
+function setName(){
+  const n=document.getElementById('nameInput').value.trim();
+  if(n)S.name=n;
+  document.getElementById('nameModal').classList.remove('show');
+  msg(`猫咪叫「${S.name}」啦！`);
+  document.getElementById('room').focus();
+  updateUI();
+}
+document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')setName();});
+
+// =============== ACHIEVEMENTS ===============
+function checkAch(){
+  const checks=[
+    ['first_feed',S.totalFeeds>=1,'🏆 第一次喂食！'],
+    ['feed10',S.totalFeeds>=10,'🏆 美食家～喂了10次'],
+    ['pet50',S.totalPets>=50,'🏆 专业撸猫师！50次'],
+    ['pet100',S.totalPets>=100,'🏆 终极猫奴！100次'],
+    ['play10',S.totalPlays>=10,'🏆 玩了10次！开心果'],
+    ['day7',S.day>=7,'🏆 坚持养猫7天！'],
+    ['rich',S.coins>=1000,'🏆 千万富翁！1000喵币'],
+    ['full_happy',S.happy>=100,'🏆 幸福满满！'],
+    ['furn5',S.placed.length>=5,'🏆 家居达人！放了5个家具'],
+    ['furn10',S.placed.length>=10,'🏆 装修大师！10个家具'],
+  ];
+  for(const [id,cond,txt] of checks){
+    if(cond&&!S.achievements.has(id)){
+      S.achievements.add(id);showAchieve(txt);
+      S.coins+=50;msg('成就奖励 +50 喵币！');
+    }
+  }
+}
+
+function showAchieve(txt){
+  const el=document.createElement('div');el.className='achieve';el.textContent=txt;
+  document.getElementById('achieveBox').appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+// =============== SAVE/LOAD ===============
+function save(){
+  const d={...S,achievements:[...S.achievements]};
+  localStorage.setItem('catGame2',JSON.stringify(d));
+}
+function load(){
+  const d=localStorage.getItem('catGame2');
+  if(!d)return;
+  try{
+    const p=JSON.parse(d);Object.assign(S,p);
+    S.achievements=new Set(p.achievements||[]);
+    S.placingItem=null;
+  }catch(e){}
+}
+
+// =============== INIT ===============
+function init(){
+  load();
+  renderShopBody();
+  renderPlaced();
+  updateUI();
+  initControls();
+  startLoop();
+
+  const ent=document.getElementById('catEntity');
+  ent.style.left=S.catX+'px';ent.style.top=S.catY+'px';
+  updateCatDir();
+
+  if(S.sleeping){
+    ent.classList.add('sleeping');
+    let z=document.createElement('div');z.className='zzz';z.id='zzzEl';z.textContent='💤';
+    ent.appendChild(z);
+  }
+
+  if(!localStorage.getItem('catGame2Started')){
+    document.getElementById('nameModal').classList.add('show');
+    localStorage.setItem('catGame2Started','true');
+  }
+
+  // Click on room for cat interaction
+  document.getElementById('catEntity').addEventListener('click',e=>{
+    e.stopPropagation();
+    if(S.sleeping){doWake();return;}
+    doPet();
+    // Heart effect
+    const room=document.getElementById('room');
+    const rect=room.getBoundingClientRect();
+    const h=document.createElement('div');h.className='click-fx';
+    h.textContent=['❤️','💕','💖','🧡','💗'][Math.random()*5|0];
+    h.style.left=(e.clientX-rect.left)+'px';h.style.top=(e.clientY-rect.top)+'px';
+    room.appendChild(h);setTimeout(()=>h.remove(),800);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
